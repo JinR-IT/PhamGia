@@ -220,18 +220,8 @@
                         </div>
                     </div>
                     <!-- Pagination -->
-                    <div class="mt-xl flex justify-center items-center gap-md">
-                        <button
-                            class="w-10 h-10 flex items-center justify-center border border-outline-variant text-on-surface hover:bg-primary hover:text-white transition-colors rounded-full">
-                            <span class="material-symbols-outlined">chevron_left</span>
-                        </button>
-                        <span class="text-primary font-bold border-b-2 border-primary pb-1">1</span>
-                        <button class="text-on-surface-variant hover:text-primary transition-colors">2</button>
-                        <button class="text-on-surface-variant hover:text-primary transition-colors">3</button>
-                        <button
-                            class="w-10 h-10 flex items-center justify-center border border-outline-variant text-on-surface hover:bg-primary hover:text-white transition-colors rounded-full">
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </button>
+                    <div id="pagination-container" class="mt-xl flex justify-center items-center gap-md">
+                        <!-- Dynamic pagination buttons will be injected here -->
                     </div>
                 </div>
             </div>
@@ -292,6 +282,55 @@
         const scentFilters = document.getElementById('scent-filters');
 
         let activeScentGroup = null;
+        let currentPage = 1;
+        const productsPerPage = 6; // Set to 6 for demo
+
+        function renderPagination(totalProducts) {
+            const paginationContainer = document.getElementById('pagination-container');
+            const totalPages = Math.ceil(totalProducts / productsPerPage);
+            
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled opacity-30 cursor-not-allowed' : ''} class="w-10 h-10 flex items-center justify-center border border-outline-variant text-on-surface hover:bg-primary hover:text-white transition-colors rounded-full">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    html += `<span class="text-primary font-bold border-b-2 border-primary pb-1 px-2 cursor-default">${i}</span>`;
+                } else {
+                    html += `<button onclick="changePage(${i})" class="text-on-surface-variant hover:text-primary transition-colors px-2">${i}</button>`;
+                }
+            }
+
+            html += `
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled opacity-30 cursor-not-allowed' : ''} class="w-10 h-10 flex items-center justify-center border border-outline-variant text-on-surface hover:bg-primary hover:text-white transition-colors rounded-full">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+            `;
+
+            paginationContainer.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const products = getFilteredProducts(); // We need a way to get filtered list without re-filtering
+            const totalPages = Math.ceil(products.length / productsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            applyFilters(false); // Call applyFilters without resetting page
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let lastFilteredProducts = [];
+
+        function getFilteredProducts() {
+            return lastFilteredProducts;
+        }
 
         function renderProducts(productsToRender) {
             productGrid.innerHTML = '';
@@ -324,7 +363,7 @@
             return parseInt(priceStr.replace(/[.đ]/g, ''));
         }
 
-        function applyFilters() {
+        function applyFilters(resetPage = true) {
             let products = getProducts();
             
             // Search filter
@@ -364,17 +403,15 @@
                 products.sort((a, b) => b.id - a.id);
             }
             
-            renderProducts(products);
+            if (resetPage) currentPage = 1;
+            lastFilteredProducts = products;
+            
+            const startIndex = (currentPage - 1) * productsPerPage;
+            const paginatedProducts = products.slice(startIndex, startIndex + productsPerPage);
+            
+            renderProducts(paginatedProducts, products.length);
+            renderPagination(products.length);
         }
-
-        searchInput.addEventListener('input', applyFilters);
-        sortSelect.addEventListener('change', applyFilters);
-        priceRange.addEventListener('input', (e) => {
-            priceValue.innerText = parseInt(e.target.value).toLocaleString('vi-VN') + 'đ';
-            applyFilters();
-        });
-
-        benefitFilters.addEventListener('change', applyFilters);
 
         scentFilters.querySelectorAll('.filter-chip').forEach(chip => {
             chip.addEventListener('click', () => {
@@ -391,7 +428,7 @@
                     chip.classList.remove('bg-tertiary-fixed', 'text-on-tertiary-fixed-variant');
                     activeScentGroup = chip.dataset.value;
                 }
-                applyFilters();
+                applyFilters(true);
             });
         });
 
@@ -399,8 +436,17 @@
             const urlParams = new URLSearchParams(window.location.search);
             const searchTerm = urlParams.get('search');
             if (searchTerm) searchInput.value = searchTerm;
-            applyFilters();
+            applyFilters(true);
         });
+
+        // Add this to update listener calls to pass 'true' to reset page
+        searchInput.addEventListener('input', () => applyFilters(true));
+        sortSelect.addEventListener('change', () => applyFilters(true));
+        priceRange.addEventListener('input', (e) => {
+            priceValue.innerText = parseInt(e.target.value).toLocaleString('vi-VN') + 'đ';
+            applyFilters(true);
+        });
+        benefitFilters.addEventListener('change', () => applyFilters(true));
     </script>
 </body>
 
