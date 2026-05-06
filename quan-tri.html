@@ -73,15 +73,20 @@ window.tailwind.config = {
         <div class="max-w-container-max mx-auto px-md flex justify-between items-center h-20">
             <div class="flex items-center gap-xl">
                 <a href="index.html" class="font-display text-2xl font-bold text-primary">Phạm Gia Admin</a>
+                <nav class="hidden md:flex gap-md">
+                    <button onclick="switchTab('products')" id="tab-products" class="px-md py-sm font-bold border-b-2 border-primary text-primary transition-all">Sản Phẩm</button>
+                    <button onclick="switchTab('orders')" id="tab-orders" class="px-md py-sm font-bold text-on-surface-variant hover:text-primary transition-all">Đơn Hàng</button>
+                </nav>
             </div>
-            <button onclick="showAddForm()" class="bg-primary text-on-primary px-lg py-sm rounded-lg font-bold flex items-center gap-xs">
+            <button onclick="showAddForm()" id="add-product-btn" class="bg-primary text-on-primary px-lg py-sm rounded-lg font-bold flex items-center gap-xs">
                 <span class="material-symbols-outlined">add</span> Thêm Sản Phẩm
             </button>
         </div>
     </header>
 
     <main class="max-w-container-max mx-auto px-md py-xl">
-        <div class="bg-surface-container-low rounded-2xl overflow-hidden border border-outline-variant/20 shadow-sm">
+        <!-- Tab Sản Phẩm -->
+        <div id="section-products" class="bg-surface-container-low rounded-2xl overflow-hidden border border-outline-variant/20 shadow-sm">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-surface-container-high">
                     <tr>
@@ -95,6 +100,13 @@ window.tailwind.config = {
                     <!-- Products will be injected here -->
                 </tbody>
             </table>
+        </div>
+
+        <!-- Tab Đơn Hàng -->
+        <div id="section-orders" class="hidden space-y-md">
+            <div id="admin-order-list" class="grid grid-cols-1 gap-md">
+                <!-- Orders will be injected here -->
+            </div>
         </div>
     </main>
 
@@ -171,6 +183,34 @@ window.tailwind.config = {
             }
         }
 
+        function switchTab(tab) {
+            const prodBtn = document.getElementById('tab-products');
+            const orderBtn = document.getElementById('tab-orders');
+            const prodSec = document.getElementById('section-products');
+            const orderSec = document.getElementById('section-orders');
+            const addBtn = document.getElementById('add-product-btn');
+
+            if (tab === 'products') {
+                prodBtn.classList.add('border-b-2', 'border-primary', 'text-primary');
+                prodBtn.classList.remove('text-on-surface-variant');
+                orderBtn.classList.remove('border-b-2', 'border-primary', 'text-primary');
+                orderBtn.classList.add('text-on-surface-variant');
+                prodSec.classList.remove('hidden');
+                orderSec.classList.add('hidden');
+                addBtn.classList.remove('hidden');
+                refreshList();
+            } else {
+                orderBtn.classList.add('border-b-2', 'border-primary', 'text-primary');
+                orderBtn.classList.remove('text-on-surface-variant');
+                prodBtn.classList.remove('border-b-2', 'border-primary', 'text-primary');
+                prodBtn.classList.add('text-on-surface-variant');
+                orderSec.classList.remove('hidden');
+                prodSec.classList.add('hidden');
+                addBtn.classList.add('hidden');
+                refreshOrders();
+            }
+        }
+
         function refreshList() {
             const products = getProducts();
             listBody.innerHTML = '';
@@ -200,6 +240,63 @@ window.tailwind.config = {
                 `;
                 listBody.innerHTML += row;
             });
+        }
+
+        function refreshOrders() {
+            const orders = JSON.parse(localStorage.getItem('phamgia_orders') || '[]');
+            const container = document.getElementById('admin-order-list');
+            container.innerHTML = '';
+
+            if (orders.length === 0) {
+                container.innerHTML = '<div class="py-20 text-center bg-surface-container-low rounded-2xl opacity-60">Chưa có đơn hàng nào.</div>';
+                return;
+            }
+
+            orders.forEach(order => {
+                const card = `
+                    <div class="bg-surface-container-low rounded-xl p-lg border border-outline-variant/20 shadow-sm relative group">
+                        <div class="flex justify-between items-start mb-md">
+                            <div>
+                                <span class="bg-primary/10 text-primary text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-widest">${order.status}</span>
+                                <h3 class="font-bold text-on-surface mt-2">Mã ĐH: #${order.id}</h3>
+                                <p class="text-xs opacity-60">${order.date}</p>
+                            </div>
+                            <button onclick="handleDeleteOrder(${order.id})" class="p-2 hover:bg-error/10 rounded-full text-error transition-colors">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg border-t border-outline-variant/10 pt-md">
+                            <div class="space-y-1">
+                                <p class="text-xs font-label-caps opacity-50 uppercase">Khách hàng</p>
+                                <p class="font-bold">${order.customer.name}</p>
+                                <p class="text-sm">${order.customer.phone}</p>
+                                <p class="text-sm">${order.customer.address}</p>
+                                ${order.customer.note ? `<p class="text-xs italic mt-2">"${order.customer.note}"</p>` : ''}
+                            </div>
+                            <div>
+                                <p class="text-xs font-label-caps opacity-50 uppercase mb-2">Sản phẩm</p>
+                                <ul class="text-sm space-y-1">
+                                    ${order.items.map(item => `<li>• ${item.name} (${item.capacity}) x ${item.quantity}</li>`).join('')}
+                                </ul>
+                                <div class="mt-md pt-md border-t border-outline-variant/10 flex justify-between items-center">
+                                    <span class="text-xs opacity-60">Thanh toán: ${order.payment}</span>
+                                    <span class="font-bold text-primary">${order.total.toLocaleString('vi-VN')}₫</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function handleDeleteOrder(id) {
+            if (confirm("Bạn có chắc muốn xóa đơn hàng này khỏi lịch sử?")) {
+                let orders = JSON.parse(localStorage.getItem('phamgia_orders') || '[]');
+                orders = orders.filter(o => o.id !== id);
+                localStorage.setItem('phamgia_orders', JSON.stringify(orders));
+                refreshOrders();
+            }
         }
 
         function showAddForm() {

@@ -160,18 +160,21 @@
             let html = '';
             let total = 0;
 
-            cart.forEach(item => {
+            cart.forEach((item, index) => {
                 const itemTotal = item.price * item.quantity;
                 total += itemTotal;
                 html += `
-                    <div class="flex items-center gap-md">
+                    <div class="flex items-center gap-md group">
                         <div class="relative w-16 h-16 bg-white rounded-md overflow-hidden flex-shrink-0">
                             <img src="${item.image}" class="w-full h-full object-cover">
-                            <span class="absolute -top-2 -right-2 bg-on-surface text-surface text-[10px] w-5 h-5 flex items-center justify-center rounded-full">${item.quantity}</span>
+                            <span class="absolute -top-1 -right-1 bg-on-surface text-surface text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">${item.quantity}</span>
                         </div>
-                        <div class="flex-1">
-                            <h4 class="font-bold text-sm">${item.name}</h4>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm truncate">${item.name}</h4>
                             <p class="text-xs text-on-surface-variant">${item.capacity}</p>
+                            <button onclick="deleteItem(${index})" class="text-[10px] text-red-500 hover:underline mt-1 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[12px]">delete</span> Xóa
+                            </button>
                         </div>
                         <div class="font-bold text-sm">
                             ${itemTotal.toLocaleString('vi-VN')}₫
@@ -184,6 +187,14 @@
             const formattedTotal = total.toLocaleString('vi-VN') + '₫';
             document.getElementById('subtotal').textContent = formattedTotal;
             document.getElementById('total').textContent = formattedTotal;
+        }
+
+        function deleteItem(index) {
+            if (confirm("Bạn muốn xóa sản phẩm này khỏi giỏ hàng?")) {
+                removeFromCart(index);
+                renderCheckout();
+                updateCartBadge();
+            }
         }
 
         function submitOrder() {
@@ -217,6 +228,20 @@
             orderDetails += `\n- Địa chỉ: ${address}`;
             orderDetails += `\n- Thanh toán: ${payment}`;
             if (note) orderDetails += `\n- Ghi chú: ${note}`;
+
+            // Lưu vào localStorage phamgia_orders
+            const newOrder = {
+                id: Date.now(),
+                customer: { name, phone, address, note },
+                items: cart,
+                total: total,
+                payment: payment,
+                date: new Date().toLocaleString('vi-VN'),
+                status: 'Mới'
+            };
+            const orders = JSON.parse(localStorage.getItem('phamgia_orders') || '[]');
+            orders.unshift(newOrder); // Thêm vào đầu danh sách
+            localStorage.setItem('phamgia_orders', JSON.stringify(orders));
 
             // Gửi qua Zalo: 0869103679
             const zaloNumber = '0869103679';
