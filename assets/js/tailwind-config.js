@@ -1,0 +1,91 @@
+tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#4a4640",
+                    "primary-fixed": "#ceebc4",
+                    "surface-container-low": "#f4f4f2",
+                    "primary-fixed-dim": "#b3cea9",
+                    "on-tertiary-container": "#fffbff",
+                    "inverse-primary": "#b3cea9",
+                    "secondary-fixed-dim": "#ddc1b1",
+                    "surface-bright": "#f9f9f7",
+                    "primary": "#4a6244",
+                    "surface-container-highest": "#e2e3e1",
+                    "on-error": "#ffffff",
+                    "surface-container-high": "#e8e8e6",
+                    "tertiary-fixed-dim": "#ccc5be",
+                    "on-surface": "#1a1c1b",
+                    "on-secondary-container": "#745e51",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "secondary": "#705a4d",
+                    "surface": "#f9f9f7",
+                    "surface-variant": "#e2e3e1",
+                    "secondary-fixed": "#fbddcd",
+                    "on-primary-fixed-variant": "#354d30",
+                    "secondary-container": "#f8daca",
+                    "surface-dim": "#dadad8",
+                    "inverse-surface": "#2f3130",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#0a2008",
+                    "outline": "#747970",
+                    "background": "#f9f9f7",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-fixed-variant": "#574337",
+                    "on-tertiary-fixed": "#1e1b16",
+                    "on-background": "#1a1c1b",
+                    "surface-tint": "#4c6546",
+                    "tertiary-container": "#79746d",
+                    "outline-variant": "#c3c8be",
+                    "tertiary-fixed": "#e8e1d9",
+                    "on-primary-container": "#f8fff0",
+                    "on-secondary-fixed": "#27180e",
+                    "surface-container": "#eeeeec",
+                    "tertiary": "#605b55",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#434840",
+                    "inverse-on-surface": "#f1f1ef",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-container": "#627b5b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "maxWidth": {
+                    "container-max": "1280px"
+            },
+            "spacing": {
+                    "base": "8px",
+                    "gutter": "24px",
+                    "xs": "4px",
+                    "sm": "12px",
+                    "xl": "80px",
+                    "container-max": "1280px",
+                    "md": "24px",
+                    "lg": "48px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Noto Serif"],
+                    "headline-md": ["Noto Serif"],
+                    "body-md": ["Manrope"],
+                    "headline-sm": ["Noto Serif"],
+                    "body-lg": ["Manrope"],
+                    "label-caps": ["Manrope"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                    "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-sm": ["24px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
